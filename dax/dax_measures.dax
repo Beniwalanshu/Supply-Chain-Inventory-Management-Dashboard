@@ -1,0 +1,54 @@
+-- 1. Inventory & Stock Control KPIs
+Total Inventory Value = SUM('supply_chain_inventory_data'[Inventory_Value_INR])
+
+Total Units Sold = SUM('supply_chain_inventory_data'[Units_Sold])
+
+Total Stock On Hand = SUM('supply_chain_inventory_data'[Stock_On_Hand])
+
+Low Stock Alerts = 
+CALCULATE(
+    DISTINCTCOUNT('supply_chain_inventory_data'[Shipment_ID]),
+    'supply_chain_inventory_data'[Stock_Status] = "Low Stock (Reorder)"
+)
+
+Overstock Items = 
+CALCULATE(
+    DISTINCTCOUNT('supply_chain_inventory_data'[Shipment_ID]),
+    'supply_chain_inventory_data'[Stock_Status] = "Overstock"
+)
+
+Inventory Turnover Ratio = 
+DIVIDE(
+    SUMX('supply_chain_inventory_data', 'supply_chain_inventory_data'[Units_Sold] * 'supply_chain_inventory_data'[Unit_Cost_INR]),
+    AVERAGE('supply_chain_inventory_data'[Inventory_Value_INR]),
+    0
+)
+
+-- 2. Logistics & Supplier Performance KPIs
+Total Shipments = DISTINCTCOUNT('supply_chain_inventory_data'[Shipment_ID])
+
+On-Time Delivery (OTD) % = 
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT('supply_chain_inventory_data'[Shipment_ID]),
+        'supply_chain_inventory_data'[On_Time_Delivery] = "Yes"
+    ),
+    [Total Shipments],
+    0
+)
+
+Avg Lead Time (Days) = AVERAGE('supply_chain_inventory_data'[Actual_Lead_Days])
+
+Avg Supplier Defect Rate % = AVERAGE('supply_chain_inventory_data'[Defect_Rate_Pct])
+
+-- 3. Supply Chain Cost & Profitability KPIs
+Total Supply Chain Revenue = SUM('supply_chain_inventory_data'[Revenue_INR])
+
+Total Freight Cost = SUM('supply_chain_inventory_data'[Freight_Cost_INR])
+
+Total Holding Cost = SUM('supply_chain_inventory_data'[Holding_Cost_INR])
+
+Net Supply Chain Profit = SUM('supply_chain_inventory_data'[Net_Profit_INR])
+
+Freight Cost % of Revenue = 
+DIVIDE([Total Freight Cost], [Total Supply Chain Revenue], 0)
